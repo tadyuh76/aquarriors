@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:aquarriors_game/aquarriors_game.dart';
+import 'package:aquarriors_game/constants.dart';
+import 'package:aquarriors_game/player/boat.dart';
+import 'package:aquarriors_game/player/character.dart';
+import 'package:aquarriors_game/player/scrapping_hook.dart';
+import 'package:aquarriors_game/player/water_splash.dart';
+import 'package:flame/components.dart';
+
+class Player extends PositionComponent with HasGameRef {
+  Vector2 lastCameraPosition = Vector2.zero();
+
+  final character = Character();
+  final boat = Boat();
+  final waterSplash = WaterSplash();
+
+  late ScrappingHook scrappingHook;
+
+  double velocity = 0;
+
+  bool sailing = false;
+  bool backward = false;
+  bool floating = false;
+
+  bool zoomingIn = false;
+  bool zoomingOut = false;
+
+  @override
+  FutureOr<void> onLoad() async {
+    super.onLoad();
+
+    size = Vector2(220, 80);
+    position = Vector2(playerOffsetX, game.size.y - playerOffsetY);
+
+    add(character);
+    add(boat);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+
+    if (sailing) {
+      _onSailing(dt);
+    }
+    if (floating) {
+      _onFloating(dt);
+    }
+    if (!sailing && !floating && waterSplash.isMounted) {
+      remove(waterSplash);
+    }
+
+    position = Vector2(
+      max(playerOffsetX, position.x),
+      position.y,
+    );
+
+    if (zoomingIn) {
+      game.camera.viewfinder.zoom =
+          min(1.5, game.camera.viewfinder.zoom + 0.5 * dt);
+
+      if (game.camera.viewfinder.zoom.toStringAsFixed(1) == "1.5") {
+        zoomingIn = false;
+      }
+    }
+
+    if (zoomingOut) {
+      game.camera.viewfinder.zoom =
+          max(1.0, game.camera.viewfinder.zoom - 0.5 * dt);
+
+      if (game.camera.viewfinder.zoom.toStringAsFixed(1) == "1.0") {
+        zoomingOut = false;
+      }
+    }
+
+    _linkCameraMovementWithBackground(dt);
+  }
+
+  void _onSailing(double dt) {
+    if (!backward) {
+      velocity = min(boatMaxSpeed, velocity + boatAcceleration * dt);
+    } else {
+      velocity = max(-boatMaxSpeed, velocity - boatAcceleration * dt);
+    }
+    position.translate(velocity * dt, 0);
+  }
+
+  void _onFloating(double dt) {
+    if (!backward) {
+      velocity = max(0, velocity + waterAcceleration * dt);
+    } else {
+      velocity = min(0, velocity - waterAcceleration * dt);
+    }
+    if (velocity == 0) {
+      floating = false;
+      backward = false;
+    }
+
+    position.translate(velocity * dt, 0);
+  }
+
+  void cast() {
+    final newScrappingHook = ScrappingHook();
+    scrappingHook = newScrappingHook;
+
+    scrappingHook.casting = true;
+    scrappingHook.hookDescending = false;
+    scrappingHook.reeling = false;
+
+    zoomingIn = true;
+
+    character.current = CharacterState.casting;
+    Future.delayed(const Duration(milliseconds: castingTime), () {
+      add(scrappingHook);
+      game.camera.follow(scrappingHook.hook);
+      game.camera.viewfinder.anchor =
+          Anchor(-(absolutePosition.x / game.size.x), -0.4);
+
+      game.overlays.remove("Casting Button");
+      game.overlays.add("Reeling Button");
+      // game.camera.follow(scrappingHook);
+    });
+  }
+
+  void reel() {
+    scrappingHook.casting = false;
+    scrappingHook.hookDescending = false;
+    scrappingHook.reeling = true;
+
+    Future.delayed(const Duration(seconds: 1), () {
+      character.current = CharacterState.idle;
+
+      zoomingOut = true;
+
+      remove(scrappingHook);
+
+      game.camera.follow(this);
+      game.camera.viewfinder.anchor = Anchor(playerOffsetX / game.size.x,
+          (game.size.y - playerOffsetY) / game.size.y);
+
+      game.overlays.remove("Reeling Button");
+      game.overlays.add("Casting Button");
+    });
+  }
+
+  void _linkCameraMovementWithBackground(double dt) {
+    final cameraPosition = game.camera.viewfinder.position;
+    final delta = dt > parallaxThreshold ? 1.0 / (dt * framesPerSec) : 1.0;
+    final velocity = cameraPosition
+      ..sub(lastCameraPosition)
+      ..multiply(Vector2(backgroundVelocityX, backgroundVelocityY))
+      ..multiply(Vector2(delta, delta));
+    (game as AquarriorsGame)
+        .parallaxBackground
+        .parallax!
+        .baseVelocity
+        .setFrom(velocity);
+
+    lastCameraPosition.setFrom(game.camera.viewfinder.position);
+  }
+}
