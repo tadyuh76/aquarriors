@@ -103,7 +103,7 @@ class ProductDetailDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.3),
               ),
-              child: Image.network(
+              child: Image.asset(
                 item.imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
@@ -113,15 +113,6 @@ class ProductDetailDialog extends StatelessWidget {
                       Icons.image_not_supported,
                       color: Colors.white54,
                       size: 80,
-                    ),
-                  );
-                },
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    alignment: Alignment.center,
-                    child: const CircularProgressIndicator(
-                      color: Colors.white54,
                     ),
                   );
                 },

@@ -14,6 +14,10 @@ class TrashCollection extends StatelessWidget {
     game.overlays.remove("Trash Collection");
   }
 
+  void _handleInfo() {
+    game.overlays.add("UEH Model Info");
+  }
+
   @override
   Widget build(BuildContext context) {
     return Align(
@@ -44,6 +48,24 @@ class TrashCollection extends StatelessWidget {
                   child: const Text(
                     "Trash Collection",
                     style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                ),
+                Positioned(
+                  left: 10,
+                  child: GestureDetector(
+                    onTap: _handleInfo,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Icon(
+                        Icons.info_outline,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
                   ),
                 ),
                 Positioned(
@@ -94,7 +116,8 @@ class TrashCollection extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         e.name,
@@ -106,15 +129,21 @@ class TrashCollection extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(
                                           color: e.recyclable
-                                            ? Colors.green.withValues(alpha: 0.7)
-                                            : Colors.red.withValues(alpha: 0.7),
-                                          borderRadius: BorderRadius.circular(12),
+                                              ? Colors.green
+                                                  .withValues(alpha: 0.7)
+                                              : Colors.red
+                                                  .withValues(alpha: 0.7),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: Text(
-                                          e.recyclable ? "Recyclable" : "Not Recyclable",
+                                          e.recyclable
+                                              ? "Recyclable"
+                                              : "Not Recyclable",
                                           style: const TextStyle(
                                             fontSize: 10,
                                             color: Colors.white,
@@ -127,19 +156,23 @@ class TrashCollection extends StatelessWidget {
                                 ),
                                 // Collection Count
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
                                   decoration: BoxDecoration(
                                     color: Colors.amber.withValues(alpha: 0.3),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: Colors.amber.withValues(alpha: 0.5),
+                                      color:
+                                          Colors.amber.withValues(alpha: 0.5),
                                       width: 1,
                                     ),
                                   ),
                                   child: Column(
                                     children: [
                                       Text(
-                                        Hive.box("trashCollection").get(e.name, defaultValue: 0).toString(),
+                                        Hive.box("trashCollection")
+                                            .get(e.name, defaultValue: 0)
+                                            .toString(),
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 18,
@@ -148,7 +181,8 @@ class TrashCollection extends StatelessWidget {
                                       ),
                                       const Text(
                                         "Collected",
-                                        style: TextStyle(fontSize: 9, color: Colors.white70),
+                                        style: TextStyle(
+                                            fontSize: 9, color: Colors.white70),
                                       ),
                                     ],
                                   ),
@@ -182,32 +216,33 @@ class TrashCollection extends StatelessWidget {
                             const SizedBox(height: 10),
 
                             // Environmental Info Grid
-                            Row(
+                            Column(
                               children: [
-                                _buildInfoChip(
-                                  icon: Icons.science,
-                                  label: "Toxicity",
-                                  value: e.toxicLevel,
-                                  color: _getToxicColor(e.toxicLevel),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: _buildInfoChip(
-                                    icon: Icons.schedule,
-                                    label: "Decomposes",
-                                    value: e.decompositionYears,
-                                    color: Colors.orange,
-                                  ),
+                                Row(
+                                  children: [
+                                    _buildInfoChip(
+                                      icon: Icons.science,
+                                      label: "Toxicity",
+                                      value: e.toxicLevel,
+                                      color: _getToxicColor(e.toxicLevel),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _buildInfoChip(
+                                      icon: Icons.category,
+                                      label: "Category",
+                                      value: e.category,
+                                      color: Colors.blue,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _buildInfoChip(
+                                      icon: Icons.schedule,
+                                      label: "Decomposes",
+                                      value: e.decompositionYears,
+                                      color: Colors.orange,
+                                    ),
+                                  ],
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 8),
-                            _buildInfoChip(
-                              icon: Icons.category,
-                              label: "Category",
-                              value: e.category,
-                              color: Colors.blue,
-                              fullWidth: true,
                             ),
                           ],
                         ),

@@ -62,7 +62,9 @@ class _TrashInfoDialogState extends State<TrashInfoDialog> {
       alignment: Alignment.center,
       child: Container(
         width: 500,
-        height: 380,
+        constraints: const BoxConstraints(
+          maxHeight: 380,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
         decoration: const BoxDecoration(
           color: Color(0xff5A686D),
@@ -87,96 +89,79 @@ class _TrashInfoDialogState extends State<TrashInfoDialog> {
               ),
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    // Image and basic info
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.5),
-                              width: 2,
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    children: [
+                      // Image and basic info
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 100,
+                            height: 100,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                width: 2,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                              color: Colors.white.withValues(alpha: 0.2),
                             ),
-                            borderRadius: BorderRadius.circular(8),
-                            color: Colors.white.withValues(alpha: 0.2),
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.hardEdge,
+                            child: Image.asset(
+                              "assets/images/Trash/${widget.trashName}.png",
+                              width: 80,
+                              height: 80,
+                            ),
                           ),
-                          alignment: Alignment.center,
-                          clipBehavior: Clip.hardEdge,
-                          child: Image.asset(
-                            "assets/images/Trash/${widget.trashName}.png",
-                            width: 80,
-                            height: 80,
-                          ),
-                        ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: trash.recyclable
-                                      ? Colors.green.withValues(alpha: 0.7)
-                                      : Colors.red.withValues(alpha: 0.7),
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: Text(
-                                  trash.recyclable ? "✓ Recyclable" : "✗ Not Recyclable",
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                          const SizedBox(width: 15),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: trash.recyclable
+                                        ? Colors.green.withValues(alpha: 0.7)
+                                        : Colors.red.withValues(alpha: 0.7),
+                                    borderRadius: BorderRadius.circular(15),
+                                  ),
+                                  child: Text(
+                                    trash.recyclable
+                                        ? "✓ Recyclable"
+                                        : "✗ Not Recyclable",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                trash.description,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.white70,
-                                  height: 1.3,
+                                const SizedBox(height: 10),
+                                Text(
+                                  trash.description,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.white70,
+                                    height: 1.3,
+                                  ),
                                 ),
-                                maxLines: 5,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 15),
-                    // Environmental Impact Grid
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          const Text(
-                            "Environmental Information",
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.amber,
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 10),
+                        ],
+                      ),
+                      const SizedBox(height: 15),
+                      // Environmental Impact Grid
+                      Column(
+                        children: [
                           Row(
                             children: [
                               Expanded(
@@ -208,8 +193,8 @@ class _TrashInfoDialogState extends State<TrashInfoDialog> {
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -239,12 +224,15 @@ class _TrashInfoDialogState extends State<TrashInfoDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: MaterialButton(
-                      onPressed: _countdown == 0 ? _handleOpenTrashCollection : null,
+                      onPressed:
+                          _countdown == 0 ? _handleOpenTrashCollection : null,
                       elevation: 0,
                       color: Colors.blue,
                       disabledColor: Colors.grey,
                       child: Text(
-                        _countdown > 0 ? "View Collection ($_countdown)" : "View Collection",
+                        _countdown > 0
+                            ? "View Collection ($_countdown)"
+                            : "View Collection",
                         style: TextStyle(
                           color: _countdown > 0 ? Colors.white60 : Colors.white,
                           fontSize: 12,

@@ -6,6 +6,7 @@ import 'package:aquarriors_game/ui/aquarium_back_button.dart';
 import 'package:aquarriors_game/ui/aquarium_button.dart';
 import 'package:aquarriors_game/ui/casting_button.dart';
 import 'package:aquarriors_game/ui/daily_ads_button.dart';
+import 'package:aquarriors_game/ui/daily_ads_dialog.dart';
 import 'package:aquarriors_game/ui/name_fish_dialog.dart';
 import 'package:aquarriors_game/ui/new_slot_dialog.dart';
 import 'package:aquarriors_game/ui/trash_collection.dart';
@@ -23,6 +24,7 @@ import 'package:aquarriors_game/ui/product_detail_dialog.dart';
 import 'package:aquarriors_game/ui/purchase_confirmation_dialog.dart';
 import 'package:aquarriors_game/ui/purchase_success_dialog.dart';
 import 'package:aquarriors_game/ui/my_purchases_screen.dart';
+import 'package:aquarriors_game/ui/ueh_model_info.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,11 +47,11 @@ Future<void> main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(SeaAnimalAdapter());
 
+  // await Hive.deleteFromDisk();
   await Hive.openBox("gameData");
   await Hive.openBox("trashCollection");
   await Hive.openBox<List>("aquarium");
   await Hive.openBox("purchases");
-  // await Hive.deleteFromDisk();
 
   // Initialize default aquarium slots if not set
   final gameDataBox = Hive.box("gameData");
@@ -176,6 +178,9 @@ class MainApp extends StatelessWidget {
         "Daily Ads Button": (context, AquarriorsGame game) {
           return DailyAdsButton(game: game);
         },
+        "Daily Ads Dialog": (context, AquarriorsGame game) {
+          return DailyAdsDialog(game: game);
+        },
         "New Slot Dialog": (context, AquarriorsGame game) {
           return NewSlotDialog(game: game);
         },
@@ -211,6 +216,9 @@ class MainApp extends StatelessWidget {
         },
         "My Purchases": (context, AquarriorsGame game) {
           return MyPurchasesScreen(game: game);
+        },
+        "UEH Model Info": (context, AquarriorsGame game) {
+          return UehModelInfo(game: game);
         },
         // Dynamic product detail dialogs for each shop item
         ...{

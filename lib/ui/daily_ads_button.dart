@@ -12,7 +12,9 @@ class DailyAdsButton extends StatelessWidget {
       top: 16,
       left: 100,
       child: GestureDetector(
-        onTap: () {},
+        onTap: () {
+          game.overlays.add("Daily Ads Dialog");
+        },
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
